@@ -211,6 +211,102 @@ async function renderLashbossCampaign({ serveUrl, browserExecutable, glMode, sti
   }
 }
 
+async function renderLashbossFlagship3D({ serveUrl, browserExecutable, glMode, stillsOnly }) {
+  const cyclesFile = path.join(__dirname, 'public', 'lashboss-cycles-3d.mp4')
+  if (!fs.existsSync(cyclesFile)) {
+    throw new Error(
+      `Missing ${cyclesFile}. Render lashboss_cycles_3d.mp4 in Colab (or local EEVEE) and copy it to remotion/public/lashboss-cycles-3d.mp4 first.`,
+    )
+  }
+
+  const outDir = path.join(__dirname, 'out', 'lashboss')
+  const stillsDir = path.join(outDir, 'stills')
+  fs.mkdirSync(stillsDir, { recursive: true })
+
+  const browserOpts = {
+    ...(browserExecutable ? { browserExecutable } : {}),
+    chromiumOptions: {
+      headless: true,
+      gl: glMode,
+    },
+  }
+
+  const inputProps = {
+    config: {
+      ...LASHBOSS_BASE,
+      finaleMode: 'cycles-3d',
+      layoutMode: 'reels-safe',
+      pacing: 'snappy-10s',
+      shots: {
+        ...LASHBOSS_SHOTS,
+        cyclesVideo3D: 'lashboss-cycles-3d.mp4',
+      },
+      shot1Eyebrow: 'FLAGSHIP 3D RAY-TRACED',
+      shot1Headline: ['ROSEMARY', 'RITUAL.'],
+      shot2Stat: '3%',
+      shot2Label: 'ENCAPSULATED BIOTIN',
+      shot2Sub: 'ROSEMARY OIL  •  ARGAN  •  JOJOBA',
+      shot3Tag: '3-IN-1 PRE-SHAMPOO HAIR OIL',
+      shot3Headline: ['AKAR KUAT,', 'LEBIH LEBAT.'],
+      endQuote: 'Botanical Luxury, Ray-Traced.',
+      endTagline: 'ROSEMARY HAIR GROWTH OIL  •  50ML  •  BPOM & HALAL',
+      endChannels: 'SHOPEE OFFICIAL   |   TIKTOK SHOP   |   SOCIOLLA',
+    },
+  }
+
+  const comp = await selectComposition({
+    serveUrl,
+    id: 'ProductCommercial3D',
+    inputProps,
+    ...browserOpts,
+  })
+
+  for (const frame of [34, 100, 240, 345]) {
+    const stillPath = path.join(stillsDir, `lashboss-flagship-3d_f${String(frame).padStart(3, '0')}.png`)
+    await renderStill({
+      composition: comp,
+      serveUrl,
+      frame,
+      inputProps,
+      output: stillPath,
+      imageFormat: 'png',
+      ...browserOpts,
+    })
+    console.log(`Saved Flagship 3D still: ${stillPath}`)
+  }
+
+  if (stillsOnly) return
+
+  const outputVideo = path.join(outDir, 'lashboss-flagship-3d.mp4')
+  console.log(`Rendering lashboss-flagship-3d.mp4 (${comp.durationInFrames} frames @ ${comp.fps}fps)...`)
+  let lastPct = -1
+  await renderMedia({
+    composition: comp,
+    serveUrl,
+    inputProps,
+    codec: 'h264',
+    x264Preset: 'veryfast',
+    crf: 18,
+    pixelFormat: 'yuv420p',
+    colorSpace: 'bt709',
+    imageFormat: 'jpeg',
+    jpegQuality: 92,
+    muted: false,
+    overwrite: true,
+    concurrency: 2,
+    outputLocation: outputVideo,
+    ...browserOpts,
+    onProgress: ({ progress, renderedFrames }) => {
+      const pct = Math.round(progress * 100)
+      if (pct === 100 || pct >= lastPct + 20) {
+        lastPct = pct
+        console.log(`  [lashboss-flagship-3d] ${pct}% (${renderedFrames}/${comp.durationInFrames})`)
+      }
+    },
+  })
+  console.log(`DONE: ${outputVideo}`)
+}
+
 async function renderNusaglowDefault({ serveUrl, browserExecutable, glMode, stillsOnly }) {
   const outDir = path.join(__dirname, 'out')
   const stillsDir = path.join(outDir, 'stills')
@@ -299,6 +395,8 @@ async function main() {
 
   if (campaign === 'lashboss') {
     await renderLashbossCampaign({ serveUrl, browserExecutable, glMode, stillsOnly })
+  } else if (campaign === 'lashboss-3d') {
+    await renderLashbossFlagship3D({ serveUrl, browserExecutable, glMode, stillsOnly })
   } else {
     await renderNusaglowDefault({ serveUrl, browserExecutable, glMode, stillsOnly })
   }

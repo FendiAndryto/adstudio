@@ -117,6 +117,27 @@ export const LASHBOSS_VARIANTS: readonly AdVariantSpec[] = [
   },
 ]
 
+export const LASHBOSS_FLAGSHIP_3D: CommercialConfig = {
+  ...LASHBOSS_BASE,
+  finaleMode: 'cycles-3d',
+  layoutMode: 'reels-safe',
+  pacing: 'snappy-10s',
+  shots: {
+    ...LASHBOSS_SHOTS,
+    cyclesVideo3D: 'lashboss-cycles-3d.mp4',
+  },
+  shot1Eyebrow: 'FLAGSHIP 3D RAY-TRACED',
+  shot1Headline: ['ROSEMARY', 'RITUAL.'],
+  shot2Stat: '3%',
+  shot2Label: 'ENCAPSULATED BIOTIN',
+  shot2Sub: 'ROSEMARY OIL  •  ARGAN  •  JOJOBA',
+  shot3Tag: '3-IN-1 PRE-SHAMPOO HAIR OIL',
+  shot3Headline: ['AKAR KUAT,', 'LEBIH LEBAT.'],
+  endQuote: 'Botanical Luxury, Ray-Traced.',
+  endTagline: 'ROSEMARY HAIR GROWTH OIL  •  50ML  •  BPOM & HALAL',
+  endChannels: 'SHOPEE OFFICIAL   |   TIKTOK SHOP   |   SOCIOLLA',
+}
+
 export const LASHBOSS_CATALOG_CARD: CatalogCardConfig = {
   backgroundImage: 'lashboss-catalog-bg.jpg',
   brandName: 'LASHBOSS',

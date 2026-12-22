@@ -11,6 +11,8 @@ blender-3d/local_eevee_out/
 blender-3d/cycles_out/
 blender-3d/macro_eevee_out/
 blender-3d/macro_cycles_out/
+blender-3d/lashboss_preview_out/
+blender-3d/lashboss_cycles_out/
 *.blend
 *.blend1
 

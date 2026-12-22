@@ -9,7 +9,8 @@
     "render": "node render.mjs",
     "render:stills": "node render.mjs --stills-only",
     "render:lashboss": "node render.mjs --campaign lashboss",
-    "render:lashboss:stills": "node render.mjs --campaign lashboss --stills-only"
+    "render:lashboss:stills": "node render.mjs --campaign lashboss --stills-only",
+    "render:lashboss:3d": "node render.mjs --campaign lashboss-3d"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.2.5",
