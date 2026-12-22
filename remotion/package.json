@@ -1,0 +1,33 @@
+{
+  "name": "product-commercial-3d",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "npx remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "render": "node render.mjs",
+    "render:stills": "node render.mjs --stills-only",
+    "render:lashboss": "node render.mjs --campaign lashboss",
+    "render:lashboss:stills": "node render.mjs --campaign lashboss --stills-only"
+  },
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.2.5",
+    "@fontsource/plus-jakarta-sans": "^5.2.5",
+    "@react-three/fiber": "^9.1.2",
+    "@remotion/bundler": "4.0.549",
+    "@remotion/cli": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "@remotion/three": "4.0.549",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "remotion": "4.0.549",
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.174.0",
+    "typescript": "^5.9.3"
+  }
+}

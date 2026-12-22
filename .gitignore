@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Render outputs & heavy media caches
+remotion/out/
+blender-3d/local_out/
+blender-3d/local_eevee_out/
+blender-3d/cycles_out/
+blender-3d/macro_eevee_out/
+blender-3d/macro_cycles_out/
+*.blend
+*.blend1
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
