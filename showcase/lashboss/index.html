@@ -748,94 +748,135 @@
         color: var(--ink-muted);
       }
 
-      /* Pricing Tiers */
-      .pricing-grid {
+      /* Service Specification Cards */
+      .spec-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 24px;
       }
 
-      .price-card {
+      .spec-card {
         background: var(--bg-surface);
         border: 1px solid var(--border-light);
         border-radius: var(--radius-lg);
         padding: 30px 26px;
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 14px;
         box-shadow: var(--shadow-soft);
       }
 
-      .price-card.featured {
+      .spec-card.featured {
         background: var(--bg-dark);
         color: var(--ink-light);
         border-color: rgba(198, 224, 156, 0.35);
         box-shadow: var(--shadow-dark);
       }
 
-      .price-tier {
+      .spec-tier {
         font-size: 12px;
         font-weight: 700;
-        letter-spacing: 0.18em;
+        letter-spacing: 0.16em;
         text-transform: uppercase;
         color: var(--sage-deep);
       }
 
-      .price-card.featured .price-tier {
+      .spec-card.featured .spec-tier {
         color: var(--sage-bright);
       }
 
-      .price-strike {
+      .spec-fit {
         font-size: 14px;
-        font-weight: 600;
-        text-decoration: line-through;
         color: var(--ink-muted);
-        opacity: 0.72;
-        margin-bottom: -10px;
+        line-height: 1.55;
       }
 
-      .price-card.featured .price-strike {
+      .spec-card.featured .spec-fit {
         color: var(--ink-light-muted);
       }
 
-      .price-amount {
-        font-size: 34px;
-        font-weight: 800;
-        line-height: 1.1;
+      .spec-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 2px;
       }
 
-      .price-note {
-        font-size: 13px;
-        color: var(--ink-muted);
+      .spec-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        background: #f2ede2;
+        color: var(--ink-dark);
+        border: 1px solid var(--border-light);
       }
 
-      .price-card.featured .price-note {
-        color: var(--ink-light-muted);
+      .spec-card.featured .spec-chip {
+        background: rgba(198, 224, 156, 0.12);
+        color: var(--sage-bright);
+        border-color: rgba(198, 224, 156, 0.28);
       }
 
-      .price-list {
+      .spec-list {
         list-style: none;
         display: flex;
         flex-direction: column;
         gap: 10px;
-        margin-top: 8px;
+        margin-top: 6px;
         padding-top: 16px;
         border-top: 1px solid var(--border-light);
         font-size: 14px;
       }
 
-      .price-card.featured .price-list {
+      .spec-card.featured .spec-list {
         border-top-color: var(--border-dark);
       }
 
-      .price-list li::before {
+      .spec-list li::before {
         content: '✓ ';
         font-weight: 800;
         color: var(--sage-deep);
       }
 
-      .price-card.featured .price-list li::before {
+      .spec-card.featured .spec-list li::before {
         color: var(--sage-bright);
+      }
+
+      .spec-footnote {
+        margin-top: auto;
+        padding-top: 14px;
+        border-top: 1px dashed var(--border-light);
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--ink-muted);
+      }
+
+      .spec-card.featured .spec-footnote {
+        border-top-color: var(--border-dark);
+        color: var(--ink-light-muted);
+      }
+
+      .spec-banner {
+        margin-top: 24px;
+        padding: 20px 24px;
+        border-radius: var(--radius-md);
+        background: var(--bg-surface);
+        border: 1px solid rgba(70, 90, 44, 0.25);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px 24px;
+        font-size: 14px;
+        color: var(--ink-muted);
+      }
+
+      .spec-banner strong {
+        color: var(--ink-dark);
       }
 
       /* Footer */
@@ -895,7 +936,7 @@
         .hero-grid,
         .video-grid,
         .copy-compare,
-        .pricing-grid {
+        .spec-grid {
           grid-template-columns: 1fr;
         }
 
@@ -1453,64 +1494,100 @@
         </div>
       </section>
 
-      <!-- SECTION 4: PRICING TIERS -->
+      <!-- SECTION 4: SPESIFIKASI PAKET LAYANAN -->
       <section class="band band-alt" id="paket">
         <div class="container">
           <div class="section-head">
             <div>
-              <div class="section-eyebrow">04 • Struktur Paket Kerja Sama</div>
+              <div class="section-eyebrow">04 • Spesifikasi Paket Layanan</div>
               <h2 class="serif">Pilihan Paket Produksi untuk Brand</h2>
               <p>
-                Seluruh aset di halaman ini adalah contoh nyata hasil <strong>Paket Trial</strong>.
-                File HD bebas dipakai untuk pengujian performa iklan tim LashBoss.
+                Seluruh aset di halaman ini adalah contoh nyata output
+                <strong>Product Creative Pack</strong>. Setiap paket bersifat modular dan biayanya
+                menyesuaikan kebutuhan serta skala brand — termasuk opsi rintisan untuk UMKM yang
+                baru mulai.
               </p>
             </div>
           </div>
 
-          <div class="pricing-grid">
-            <div class="price-card featured">
-              <div class="price-tier">Paling Populer • Promo SKU Pertama</div>
+          <div class="spec-grid">
+            <div class="spec-card featured">
+              <div class="spec-tier">Paling Fleksibel • UMKM &amp; Launch Produk</div>
               <h3 class="serif" style="font-size: 30px">Product Creative Pack</h3>
-              <div class="price-strike">Rp 1.250.000</div>
-              <div class="price-amount">Rp 550.000</div>
-              <div class="price-note">Foto Studio, Katalog &amp; 3 Variasi Video Ads • Selesai 2–3 hari kerja</div>
-              <ul class="price-list">
+              <p class="spec-fit">
+                Cocok untuk UMKM baru buka, upgrade katalog marketplace, dan pengujian performa
+                iklan pertama.
+              </p>
+              <div class="spec-meta">
+                <span class="spec-chip">Estimasi 2–3 hari kerja</span>
+                <span class="spec-chip">Bisa Modular / Satuan</span>
+              </div>
+              <ul class="spec-list">
                 <li>5 Foto Studio &amp; Slide Katalog 4:5 (HD)</li>
                 <li>1 Master Video Komersial 9:16 + Stereo Audio</li>
                 <li>3 Variasi Hook A/B Testing (Safe-Zone Reels/TikTok)</li>
                 <li>Optimasi Judul, Deskripsi &amp; 3 Ad Copy</li>
                 <li>1x Revisi Teks &amp; Framing Gratis</li>
               </ul>
+              <div class="spec-footnote">
+                Tersedia opsi rintisan: bisa mulai dari foto katalog saja, video saja, atau paket
+                lengkap sesuai budget.
+              </div>
             </div>
 
-            <div class="price-card">
-              <div class="price-tier">Campaign &amp; Hero SKU</div>
-              <h3 class="serif" style="font-size: 30px">Paket Flagship 3D Cycles</h3>
-              <div class="price-strike">Rp 3.500.000</div>
-              <div class="price-amount">Rp 1.850.000</div>
-              <div class="price-note">Per 1 SKU (Slot Founding Brand) • Kualitas Ray-Tracing TVC</div>
-              <ul class="price-list">
+            <div class="spec-card">
+              <div class="spec-tier">Campaign &amp; Hero SKU</div>
+              <h3 class="serif" style="font-size: 30px">Flagship 3D Cycles</h3>
+              <p class="spec-fit">
+                Cocok untuk produk unggulan dan campaign peluncuran yang membutuhkan visual 3D
+                ray-tracing kelas TVC.
+              </p>
+              <div class="spec-meta">
+                <span class="spec-chip">Ray-Tracing 3D</span>
+                <span class="spec-chip">Per 1 Hero SKU</span>
+              </div>
+              <ul class="spec-list">
                 <li>6 Foto Studio &amp; Katalog E-Commerce (HD)</li>
                 <li>3D Product Orbit Ray-Traced (Blender Cycles)</li>
                 <li>1 Hybrid Commercial Master + 3 Variasi Hook</li>
                 <li>Format 9:16 (Reels/TikTok) &amp; 4:5 (Feed)</li>
                 <li>2x Revisi Arah Kreatif &amp; Copy</li>
               </ul>
+              <div class="spec-footnote">
+                Ruang lingkup produksi dan jumlah shot dapat disesuaikan dengan kebutuhan campaign.
+              </div>
             </div>
 
-            <div class="price-card">
-              <div class="price-tier">Suplai Iklan Rutin</div>
+            <div class="spec-card">
+              <div class="spec-tier">Suplai Iklan Rutin</div>
               <h3 class="serif" style="font-size: 30px">Retainer Creative Partner</h3>
-              <div class="price-strike">Rp 5.500.000 /bln</div>
-              <div class="price-amount">Rp 3.500.000<span style="font-size: 16px; font-weight: 500">/bln</span></div>
-              <div class="price-note">Anti Creative Fatigue untuk Meta &amp; TikTok Ads</div>
-              <ul class="price-list">
+              <p class="spec-fit">
+                Cocok untuk brand yang rutin beriklan di Meta &amp; TikTok Ads agar terhindar dari
+                creative fatigue.
+              </p>
+              <div class="spec-meta">
+                <span class="spec-chip">Kolaborasi Bulanan</span>
+                <span class="spec-chip">Prioritas 48 Jam / Batch</span>
+              </div>
+              <ul class="spec-list">
                 <li>4 Konsep Master × 3 Variasi Hook (= 12 Video Ads 9:16)</li>
                 <li>10 Visual Promo / Payday / Double Date</li>
                 <li>Iterasi Hook berdasarkan angle terlaris</li>
                 <li>Prioritas pengerjaan 48 jam per batch</li>
                 <li>Dedicated Link Delivery &amp; Arsip Aset Rapi</li>
               </ul>
+              <div class="spec-footnote">
+                Volume bulanan dan komposisi foto/video fleksibel mengikuti jadwal serta target
+                iklan.
+              </div>
+            </div>
+          </div>
+
+          <div class="spec-banner">
+            <div>
+              <strong>Baru merintis usaha atau butuh spesifikasi khusus?</strong>
+              Biaya disesuaikan dengan ruang lingkup &amp; skala brand — silakan diskusikan
+              kebutuhan produk Anda agar kami bantu susunkan opsi yang paling pas.
             </div>
           </div>
         </div>
