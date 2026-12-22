@@ -1,24 +1,24 @@
 """
 Photorealistic 3D LashBoss Rosemary Hair Growth Oil 50ml Commercial Renderer (Blender 4.2+ Cycles GPU & EEVEE Next).
 
-Faithfully reproduces the real LashBoss 50ml bottle:
-- 50ml Boston-round frosted satin amber glass bottle with volumetric absorption & thick solid glass base
-- Internal golden rosemary oil core with meniscus + visible inner glass pipette silhouette
-- Exact 2K white ceramic silk-screen typography (LASH BOSS / ROSEMARY / Hair Growth Oil) printed directly on glass
-- Signature pastel sage-lime matte-satin collar & soft-touch translucent silicone dropper bulb
-- Wet dark volcanic basalt stage with micro-puddle reflections + 3D fresh botanical rosemary sprigs
-- Suspended refractive golden oil droplets with 85mm f/2.4 7-blade optical bokeh DOF
-- Pro 5-light studio rig (AgX Punchy color management) + smooth 6-second cinema camera orbit
+Calibrated side-by-side against lashboss-before.png & lashboss-hero-dark.jpg:
+- 50ml Boston-round velvety matte acid-etched frosted amber glass (smooth subsurface + diffused transmission, dark solid glass base)
+- Exact 2K crisp white ceramic silk-screen typography (LASH BOSS / ROSEMARY / Hair Growth Oil) printed directly on frosted glass
+- Signature pastel mint-pistachio matte collar (crisp flat-topped cylinder) & soft-touch silicone dropper bulb
+- Textured dark wet charcoal basalt floor + subtle moody studio backdrop gradient (zero pitch-black void)
+- Lush 360-degree natural 3D fresh rosemary sprig clusters tucked behind the lower sides of the bottle
+- Delicate micro golden botanical bokeh particles strictly behind/beside the bottle (never crossing the cap or label)
+- Pro 5-light studio rig (AgX Punchy) + smooth 6-second cinema camera orbit
 
 Usage:
-  # Fast local look-dev preview (EEVEE Next via uv):
-  uv run python render_lashboss_3d.py --engine eevee --single-frame 60 --width 720 --height 1280 --samples 24 --out-dir lashboss_eevee_out
+  # Fast local Cycles look-dev check:
+  uv run python render_lashboss_3d.py --engine cycles --single-frame 60 --width 540 --height 960 --samples 28 --out-dir lashboss_preview_out
 
-  # Colab Pro GPU (L4/A100) 3-still preview:
+  # Colab Pro GPU (L4/A100) 4-still preview:
   blender --background --python render_lashboss_3d.py -- --preview --samples 96 --out-dir /content/lashboss_cycles_out
 
   # Colab Pro GPU (L4/A100) Full 6s 1080x1920 30fps Cycles MP4:
-  blender --background --python render_lashboss_3d.py -- --full --frames 180 --samples 88 --out-dir /content/lashboss_cycles_out
+  blender --background --python render_lashboss_3d.py -- --full --frames 180 --samples 96 --out-dir /content/lashboss_cycles_out
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ def parse_args() -> argparse.Namespace:
     script_args = argv[argv.index("--") + 1 :] if "--" in argv else argv[1:]
 
     parser = argparse.ArgumentParser(description="Render LashBoss 50ml 3D Cycles/EEVEE commercial")
-    parser.add_argument("--preview", action="store_true", help="Render 3 keyframe preview stills")
+    parser.add_argument("--preview", action="store_true", help="Render 4 keyframe preview stills")
     parser.add_argument("--single-frame", type=int, default=0, help="Render 1 specific frame for fast look-dev")
     parser.add_argument("--full", action="store_true", help="Render full animation & encode MP4")
     parser.add_argument("--engine", choices=["cycles", "eevee"], default="cycles", help="Render engine")
@@ -61,7 +61,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--height", type=int, default=1920, help="Output height (default 1920)")
     parser.add_argument("--fps", type=int, default=30, help="Frames per second (default 30)")
     parser.add_argument("--frames", type=int, default=180, help="Total frames (default 180 = 6.0s)")
-    parser.add_argument("--samples", type=int, default=88, help="Render samples per pixel")
+    parser.add_argument("--samples", type=int, default=96, help="Render samples per pixel")
     parser.add_argument("--out-dir", default="lashboss_cycles_out", help="Output directory")
     args = parser.parse_args(script_args)
     if not args.preview and not args.full and args.single_frame <= 0:
@@ -74,7 +74,6 @@ def parse_args() -> argparse.Namespace:
 # ---------------------------------------------------------------------------
 
 def extract_decal_from_reference(ref_path: Path, out_decal_path: Path) -> Path:
-    """Unwarps the exact white silk-screen typography from lashboss-before.png into a 2K RGBA decal."""
     if Image is None or ImageFilter is None:
         raise RuntimeError("Pillow is required to auto-extract the silk-screen decal.")
 
@@ -126,7 +125,7 @@ def extract_decal_from_reference(ref_path: Path, out_decal_path: Path) -> Path:
             a_sharp = a_sharp * a_sharp * (3.0 - 2.0 * a_sharp)
             ai = int(round(a_sharp * 255))
             if ai > 0:
-                dpx[dx, dy] = (250, 248, 243, ai)
+                dpx[dx, dy] = (255, 254, 252, ai)
 
     out_decal_path.parent.mkdir(parents=True, exist_ok=True)
     decal.save(out_decal_path, "PNG")
@@ -218,11 +217,12 @@ def create_lathe_object(
 
 
 # ---------------------------------------------------------------------------
-# Physically Based LashBoss Materials (Frosted Amber + Pastel Sage + Silk-Screen)
+# Materials Matched to Real LashBoss 50ml Bottle (lashboss-before.png & hero-dark)
 # ---------------------------------------------------------------------------
 
 def make_frosted_amber_glass_material(engine: str) -> bpy.types.Material:
-    mat = bpy.data.materials.new("LashBossFrostedAmberGlass")
+    """Velvety matte acid-etched frosted amber glass — rich cinnamon-cognac glow, dark solid foot, zero mirror glare."""
+    mat = bpy.data.materials.new("LashBossMatteFrostedAmber")
     mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
@@ -231,38 +231,63 @@ def make_frosted_amber_glass_material(engine: str) -> bpy.types.Material:
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     vol = nt.nodes.new("ShaderNodeVolumeAbsorption")
 
-    # Fine satin acid-etched frosting micro-grain
+    # Vertical Z gradient: authentic darker espresso-amber solid glass foot at bottom 9mm
     tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+    sep_xyz = nt.nodes.new("ShaderNodeSeparateXYZ")
+    map_z = nt.nodes.new("ShaderNodeMapRange")
+    map_z.inputs["From Min"].default_value = 0.002
+    map_z.inputs["From Max"].default_value = 0.014
+    map_z.inputs["To Min"].default_value = 0.0
+    map_z.inputs["To Max"].default_value = 1.0
+    map_z.clamp = True
+
+    col_ramp = nt.nodes.new("ShaderNodeValToRGB")
+    col_ramp.color_ramp.elements[0].position = 0.0
+    col_ramp.color_ramp.elements[0].color = (0.045, 0.018, 0.004, 1.0)  # Dark solid glass base rim
+    col_ramp.color_ramp.elements[1].position = 1.0
+    col_ramp.color_ramp.elements[1].color = (0.36, 0.135, 0.020, 1.0)   # Rich velvety cinnamon-amber body
+
+    # Fine acid-etched satin frosting micro-texture (high roughness = silky diffused matte glass!)
     noise = nt.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 520.0
-    noise.inputs["Detail"].default_value = 6.0
+    noise.inputs["Scale"].default_value = 900.0
+    noise.inputs["Detail"].default_value = 5.0
     noise.inputs["Roughness"].default_value = 0.55
 
-    ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.25
-    ramp.color_ramp.elements[0].color = (0.22, 0.22, 0.22, 1.0)
-    ramp.color_ramp.elements[1].position = 0.78
-    ramp.color_ramp.elements[1].color = (0.30, 0.30, 0.30, 1.0)
+    rough_ramp = nt.nodes.new("ShaderNodeValToRGB")
+    rough_ramp.color_ramp.elements[0].position = 0.20
+    rough_ramp.color_ramp.elements[0].color = (0.34, 0.34, 0.34, 1.0)
+    rough_ramp.color_ramp.elements[1].position = 0.80
+    rough_ramp.color_ramp.elements[1].color = (0.42, 0.42, 0.42, 1.0)
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.022
-    bump.inputs["Distance"].default_value = 0.00014
+    bump.inputs["Strength"].default_value = 0.015
+    bump.inputs["Distance"].default_value = 0.0001
 
-    # Warm honey-cognac frosted amber glass matching real LashBoss 50ml bottle (balanced R:G avoids salmon shift in AgX)
-    set_bsdf(bsdf, "Base Color", (0.90, 0.56, 0.09, 1.0))
+    # Sweet spot for acid-etched frosted glass: silky satin sheen + soft inner pipette translucency!
     set_bsdf(bsdf, "IOR", 1.52)
-    set_bsdf(bsdf, "Transmission Weight", 0.90 if engine == "cycles" else 0.84)
-    set_bsdf(bsdf, "Coat Weight", 0.08)
-    set_bsdf(bsdf, "Coat Roughness", 0.24)
+    set_bsdf(bsdf, "Specular IOR Level", 0.40)
+    set_bsdf(bsdf, "Transmission Weight", 0.72 if engine == "cycles" else 0.58)
+    set_bsdf(bsdf, "Subsurface Weight", 0.10)
+    set_bsdf(bsdf, "Subsurface Scale", 0.006)
+    if "Subsurface Radius" in bsdf.inputs:
+        bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.36, 0.05)
+    set_bsdf(bsdf, "Coat Weight", 0.04)
+    set_bsdf(bsdf, "Coat Roughness", 0.28)
 
-    vol.inputs["Color"].default_value = (0.76, 0.42, 0.015, 1.0)
-    vol.inputs["Density"].default_value = 145.0
+    vol.inputs["Color"].default_value = (0.42, 0.14, 0.008, 1.0)
+    vol.inputs["Density"].default_value = 115.0
+
+    nt.links.new(tex_coord.outputs["Object"], sep_xyz.inputs["Vector"])
+    nt.links.new(sep_xyz.outputs["Z"], map_z.inputs["Value"])
+    nt.links.new(map_z.outputs["Result"], col_ramp.inputs["Fac"])
+    nt.links.new(col_ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
     nt.links.new(tex_coord.outputs["Object"], noise.inputs["Vector"])
-    nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Roughness"])
+    nt.links.new(noise.outputs["Fac"], rough_ramp.inputs["Fac"])
+    nt.links.new(rough_ramp.outputs["Color"], bsdf.inputs["Roughness"])
     nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     nt.links.new(vol.outputs["Volume"], out.inputs["Volume"])
 
@@ -281,13 +306,13 @@ def make_rosemary_oil_material() -> bpy.types.Material:
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     vol = nt.nodes.new("ShaderNodeVolumeAbsorption")
 
-    set_bsdf(bsdf, "Base Color", (0.96, 0.68, 0.12, 1.0))
-    set_bsdf(bsdf, "Roughness", 0.015)
+    set_bsdf(bsdf, "Base Color", (0.85, 0.48, 0.06, 1.0))
+    set_bsdf(bsdf, "Roughness", 0.06)
     set_bsdf(bsdf, "IOR", 1.46)
-    set_bsdf(bsdf, "Transmission Weight", 0.98)
+    set_bsdf(bsdf, "Transmission Weight", 0.96)
 
-    vol.inputs["Color"].default_value = (0.92, 0.58, 0.04, 1.0)
-    vol.inputs["Density"].default_value = 62.0
+    vol.inputs["Color"].default_value = (0.78, 0.36, 0.02, 1.0)
+    vol.inputs["Density"].default_value = 65.0
 
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     nt.links.new(vol.outputs["Volume"], out.inputs["Volume"])
@@ -303,16 +328,16 @@ def make_inner_pipette_material() -> bpy.types.Material:
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    set_bsdf(bsdf, "Base Color", (0.85, 0.58, 0.25, 1.0))
-    set_bsdf(bsdf, "Roughness", 0.08)
+    set_bsdf(bsdf, "Base Color", (0.28, 0.13, 0.04, 1.0))
+    set_bsdf(bsdf, "Roughness", 0.25)
     set_bsdf(bsdf, "IOR", 1.48)
-    set_bsdf(bsdf, "Transmission Weight", 0.85)
+    set_bsdf(bsdf, "Transmission Weight", 0.55)
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return mat
 
 
 def make_silkscreen_decal_material(decal_path: Path) -> bpy.types.Material:
-    """Crisp white ceramic silk-screen ink printed directly on the frosted amber glass."""
+    """Razor-crisp pure white ceramic silk-screen ink printed directly on the frosted amber glass."""
     mat = bpy.data.materials.new("LashBossSilkScreenPrint")
     mat.use_nodes = True
     nt = mat.node_tree
@@ -330,16 +355,13 @@ def make_silkscreen_decal_material(decal_path: Path) -> bpy.types.Material:
     tex.image = img
     tex.extension = "CLIP"
 
-    # Slightly warm crisp ceramic-white print ink with strong legibility on frosted amber
-    set_bsdf(ink_bsdf, "Base Color", (0.99, 0.98, 0.96, 1.0))
-    set_bsdf(ink_bsdf, "Roughness", 0.34)
-    set_bsdf(ink_bsdf, "Specular IOR Level", 0.38)
-    set_bsdf(ink_bsdf, "Coat Weight", 0.18)
-    set_bsdf(ink_bsdf, "Coat Roughness", 0.18)
-    set_bsdf(ink_bsdf, "Emission Color", (0.99, 0.98, 0.96, 1.0))
-    set_bsdf(ink_bsdf, "Emission Strength", 0.12)
+    set_bsdf(ink_bsdf, "Base Color", (1.0, 0.99, 0.97, 1.0))
+    set_bsdf(ink_bsdf, "Roughness", 0.36)
+    set_bsdf(ink_bsdf, "Specular IOR Level", 0.30)
+    set_bsdf(ink_bsdf, "Emission Color", (1.0, 0.99, 0.97, 1.0))
+    set_bsdf(ink_bsdf, "Emission Strength", 0.18)
 
-    bump.inputs["Strength"].default_value = 0.045
+    bump.inputs["Strength"].default_value = 0.04
     bump.inputs["Distance"].default_value = 0.0002
 
     nt.links.new(tex.outputs["Alpha"], mix.inputs["Fac"])
@@ -357,34 +379,32 @@ def make_silkscreen_decal_material(decal_path: Path) -> bpy.types.Material:
     return mat
 
 
-def make_pastel_sage_cap_material(silicone: bool = False) -> bpy.types.Material:
-    """Signature LashBoss pastel matcha/sage-lime collar & soft-touch silicone dropper bulb."""
+def make_pastel_mint_cap_material(silicone: bool = False) -> bpy.types.Material:
+    """Exact LashBoss cool pastel mint-pistachio matte collar & soft-touch silicone dropper bulb."""
     mat = bpy.data.materials.new("LashBossSiliconeBulb" if silicone else "LashBossPastelCollar")
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
 
     if silicone:
-        # Reference sampled ~#DAEAB9 -> calibrated linear RGB for AgX Punchy
-        set_bsdf(bsdf, "Base Color", (0.58, 0.82, 0.36, 1.0))
-        set_bsdf(bsdf, "Roughness", 0.42)
-        set_bsdf(bsdf, "Specular IOR Level", 0.35)
-        set_bsdf(bsdf, "Coat Weight", 0.10)
-        set_bsdf(bsdf, "Coat Roughness", 0.28)
-        set_bsdf(bsdf, "Subsurface Weight", 0.24)
-        set_bsdf(bsdf, "Subsurface Scale", 0.0045)
+        # Cool soft pastel mint-pistachio matching lashboss-hero-dark.jpg & lashboss-before.png
+        set_bsdf(bsdf, "Base Color", (0.56, 0.84, 0.50, 1.0))
+        set_bsdf(bsdf, "Roughness", 0.44)
+        set_bsdf(bsdf, "Specular IOR Level", 0.32)
+        set_bsdf(bsdf, "Coat Weight", 0.05)
+        set_bsdf(bsdf, "Subsurface Weight", 0.26)
+        set_bsdf(bsdf, "Subsurface Scale", 0.005)
     else:
-        # Reference sampled ~#CADFA3 -> satin molded PP collar
-        set_bsdf(bsdf, "Base Color", (0.48, 0.74, 0.26, 1.0))
-        set_bsdf(bsdf, "Roughness", 0.28)
-        set_bsdf(bsdf, "Specular IOR Level", 0.42)
-        set_bsdf(bsdf, "Coat Weight", 0.20)
-        set_bsdf(bsdf, "Coat Roughness", 0.18)
+        # Crisp satin-matte molded pastel mint collar
+        set_bsdf(bsdf, "Base Color", (0.48, 0.77, 0.43, 1.0))
+        set_bsdf(bsdf, "Roughness", 0.34)
+        set_bsdf(bsdf, "Specular IOR Level", 0.36)
+        set_bsdf(bsdf, "Coat Weight", 0.06)
     return mat
 
 
-def make_wet_obsidian_stage_material() -> bpy.types.Material:
-    """Dark wet volcanic slate with subtle glossy micro-puddles & stone bump."""
-    mat = bpy.data.materials.new("WetObsidianSlate")
+def make_wet_slate_stage_material() -> bpy.types.Material:
+    """Textured dark volcanic charcoal slate with realistic damp micro-puddles (like lashboss-hero-dark.jpg)."""
+    mat = bpy.data.materials.new("WetCharcoalSlate")
     mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
@@ -392,36 +412,81 @@ def make_wet_obsidian_stage_material() -> bpy.types.Material:
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     tex_coord = nt.nodes.new("ShaderNodeTexCoord")
-    noise_stone = nt.nodes.new("ShaderNodeTexNoise")
+
+    noise_fine = nt.nodes.new("ShaderNodeTexNoise")
+    noise_fine.inputs["Scale"].default_value = 95.0
+    noise_fine.inputs["Detail"].default_value = 12.0
+    noise_fine.inputs["Roughness"].default_value = 0.76
+
     noise_puddle = nt.nodes.new("ShaderNodeTexNoise")
+    noise_puddle.inputs["Scale"].default_value = 11.0
+    noise_puddle.inputs["Detail"].default_value = 4.0
+
+    ramp_col = nt.nodes.new("ShaderNodeValToRGB")
+    ramp_col.color_ramp.elements[0].position = 0.30
+    ramp_col.color_ramp.elements[0].color = (0.014, 0.014, 0.015, 1.0)
+    ramp_col.color_ramp.elements[1].position = 0.78
+    ramp_col.color_ramp.elements[1].color = (0.042, 0.041, 0.040, 1.0)
+
     ramp_rough = nt.nodes.new("ShaderNodeValToRGB")
+    ramp_rough.color_ramp.elements[0].position = 0.36
+    ramp_rough.color_ramp.elements[0].color = (0.14, 0.14, 0.14, 1.0)
+    ramp_rough.color_ramp.elements[1].position = 0.65
+    ramp_rough.color_ramp.elements[1].color = (0.68, 0.68, 0.68, 1.0)
+
     bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.48
+    bump.inputs["Distance"].default_value = 0.0020
 
-    noise_stone.inputs["Scale"].default_value = 34.0
-    noise_stone.inputs["Detail"].default_value = 12.0
-    noise_stone.inputs["Roughness"].default_value = 0.72
+    set_bsdf(bsdf, "Specular IOR Level", 0.34)
+    set_bsdf(bsdf, "Coat Weight", 0.14)
+    set_bsdf(bsdf, "Coat Roughness", 0.14)
 
-    noise_puddle.inputs["Scale"].default_value = 6.5
-    noise_puddle.inputs["Detail"].default_value = 5.0
-
-    ramp_rough.color_ramp.elements[0].position = 0.42
-    ramp_rough.color_ramp.elements[0].color = (0.18, 0.18, 0.18, 1.0)
-    ramp_rough.color_ramp.elements[1].position = 0.72
-    ramp_rough.color_ramp.elements[1].color = (0.62, 0.62, 0.62, 1.0)
-
-    bump.inputs["Strength"].default_value = 0.45
-    bump.inputs["Distance"].default_value = 0.0024
-
-    set_bsdf(bsdf, "Base Color", (0.005, 0.0045, 0.004, 1.0))
-    set_bsdf(bsdf, "Specular IOR Level", 0.24)
-    set_bsdf(bsdf, "Coat Weight", 0.08)
-    set_bsdf(bsdf, "Coat Roughness", 0.18)
-
-    nt.links.new(tex_coord.outputs["Object"], noise_stone.inputs["Vector"])
+    nt.links.new(tex_coord.outputs["Object"], noise_fine.inputs["Vector"])
     nt.links.new(tex_coord.outputs["Object"], noise_puddle.inputs["Vector"])
+    nt.links.new(noise_fine.outputs["Fac"], ramp_col.inputs["Fac"])
+    nt.links.new(ramp_col.outputs["Color"], bsdf.inputs["Base Color"])
     nt.links.new(noise_puddle.outputs["Fac"], ramp_rough.inputs["Fac"])
     nt.links.new(ramp_rough.outputs["Color"], bsdf.inputs["Roughness"])
-    nt.links.new(noise_stone.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(noise_fine.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    return mat
+
+
+def make_studio_backdrop_material() -> bpy.types.Material:
+    """Warm dark charcoal plaster backdrop with subtle natural texture & soft center halo (not flat black void)."""
+    mat = bpy.data.materials.new("WarmCharcoalBackdrop")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 18.0
+    noise.inputs["Detail"].default_value = 8.0
+    noise.inputs["Roughness"].default_value = 0.65
+
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.25
+    ramp.color_ramp.elements[0].color = (0.015, 0.013, 0.011, 1.0)
+    ramp.color_ramp.elements[1].position = 0.80
+    ramp.color_ramp.elements[1].color = (0.036, 0.031, 0.025, 1.0)
+
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.08
+    bump.inputs["Distance"].default_value = 0.002
+
+    set_bsdf(bsdf, "Roughness", 0.94)
+    set_bsdf(bsdf, "Specular IOR Level", 0.12)
+
+    nt.links.new(tex_coord.outputs["Object"], noise.inputs["Vector"])
+    nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return mat
@@ -442,18 +507,18 @@ def make_rosemary_needle_material() -> bpy.types.Material:
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.25
-    ramp.color_ramp.elements[0].color = (0.025, 0.085, 0.028, 1.0)
+    ramp.color_ramp.elements[0].color = (0.030, 0.095, 0.024, 1.0)
     ramp.color_ramp.elements[1].position = 0.80
-    ramp.color_ramp.elements[1].color = (0.085, 0.195, 0.068, 1.0)
+    ramp.color_ramp.elements[1].color = (0.095, 0.220, 0.058, 1.0)
 
     nt.links.new(tex_coord.outputs["Object"], noise.inputs["Vector"])
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
-    set_bsdf(bsdf, "Roughness", 0.24)
-    set_bsdf(bsdf, "Coat Weight", 0.55)
-    set_bsdf(bsdf, "Coat Roughness", 0.08)
-    set_bsdf(bsdf, "Subsurface Weight", 0.16)
-    set_bsdf(bsdf, "Subsurface Scale", 0.002)
+    set_bsdf(bsdf, "Roughness", 0.28)
+    set_bsdf(bsdf, "Coat Weight", 0.35)
+    set_bsdf(bsdf, "Coat Roughness", 0.14)
+    set_bsdf(bsdf, "Subsurface Weight", 0.18)
+    set_bsdf(bsdf, "Subsurface Scale", 0.0025)
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return mat
 
@@ -462,10 +527,23 @@ def make_rosemary_stem_material() -> bpy.types.Material:
     mat = bpy.data.materials.new("RosemaryWoodyStem")
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes["Principled BSDF"]
-    set_bsdf(bsdf, "Base Color", (0.09, 0.068, 0.032, 1.0))
-    set_bsdf(bsdf, "Roughness", 0.42)
-    set_bsdf(bsdf, "Coat Weight", 0.40)
-    set_bsdf(bsdf, "Coat Roughness", 0.12)
+    set_bsdf(bsdf, "Base Color", (0.08, 0.06, 0.028, 1.0))
+    set_bsdf(bsdf, "Roughness", 0.48)
+    return mat
+
+
+def make_sparkle_dust_material() -> bpy.types.Material:
+    mat = bpy.data.materials.new("BotanicalGoldDust")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    set_bsdf(bsdf, "Base Color", (1.0, 0.72, 0.24, 1.0))
+    set_bsdf(bsdf, "Roughness", 0.2)
+    set_bsdf(bsdf, "Emission Color", (1.0, 0.68, 0.22, 1.0))
+    set_bsdf(bsdf, "Emission Strength", 2.2)
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return mat
 
 
@@ -481,69 +559,66 @@ def build_lashboss_bottle(decal_path: Path, engine: str) -> bpy.types.Object:
     mat_oil = make_rosemary_oil_material()
     mat_pipette = make_inner_pipette_material()
     mat_decal = make_silkscreen_decal_material(decal_path)
-    mat_collar = make_pastel_sage_cap_material(silicone=False)
-    mat_bulb = make_pastel_sage_cap_material(silicone=True)
+    mat_collar = make_pastel_mint_cap_material(silicone=False)
+    mat_bulb = make_pastel_mint_cap_material(silicone=True)
 
-    # 1. Outer 50ml frosted amber Boston-round glass bottle (measured from lashboss-before.png)
-    # Total bottle height with dropper = 11.8cm (0.118m); body diameter = 3.72cm (r = 0.0186m)
+    # 1. Sturdy 50ml Boston-round frosted amber glass bottle (r = 0.0196m = 3.92cm diameter)
     bottle_profile = [
         (0.0008, 0.0008),
-        (0.0138, 0.0028),  # Subtle authentic glass punt
-        (0.0168, 0.0000),  # Bottom contact ring
-        (0.0176, 0.0012),
-        (0.0183, 0.0036),
-        (0.0186, 0.0068),
-        (0.0186, 0.0645),  # Straight cylindrical 50ml body
-        (0.0183, 0.0682),
-        (0.0168, 0.0718),  # Smooth Boston-round shoulder curve
-        (0.0138, 0.0748),
-        (0.0102, 0.0768),
-        (0.0090, 0.0782),  # Visible glass neck below pastel green collar
-        (0.0090, 0.0825),
-        (0.0096, 0.0835),  # Subtle neck finish ring
-        (0.0092, 0.0852),
-        (0.0068, 0.0852),  # Inner wall thickness (~2.8mm)
-        (0.0068, 0.0772),
-        (0.0156, 0.0655),
-        (0.0156, 0.0082),  # Thick solid amber glass foot (creates signature dark base!)
-        (0.0008, 0.0082),
+        (0.0145, 0.0028),
+        (0.0176, 0.0000),
+        (0.0186, 0.0012),
+        (0.0193, 0.0038),
+        (0.0196, 0.0070),
+        (0.0196, 0.0642),  # Sturdy cylindrical 50ml body matching reference proportions
+        (0.0193, 0.0680),
+        (0.0176, 0.0720),  # Full smooth Boston-round shoulder
+        (0.0144, 0.0752),
+        (0.0108, 0.0772),
+        (0.0095, 0.0785),  # Visible glass neck below pastel mint collar
+        (0.0095, 0.0826),
+        (0.0101, 0.0836),
+        (0.0096, 0.0852),
+        (0.0072, 0.0852),  # Inner glass wall
+        (0.0072, 0.0775),
+        (0.0165, 0.0655),
+        (0.0165, 0.0085),
+        (0.0008, 0.0085),
     ]
     bottle = create_lathe_object("LashBossFrostedGlass", bottle_profile, segments=96, subsurf_levels=1)
     bottle.data.materials.append(mat_glass)
     bottle.parent = root
 
-    # 2. Inner golden rosemary hair growth oil core (~90% full up to shoulder for smooth glow behind logo)
+    # 2. Inner golden rosemary oil core (filled high into shoulder so no distracting mid-body line)
     oil_profile = [
-        (0.0008, 0.0088),
-        (0.0152, 0.0088),
-        (0.0152, 0.0650),
-        (0.0138, 0.0672),
-        (0.0124, 0.0662),
-        (0.0008, 0.0658),
+        (0.0008, 0.0090),
+        (0.0161, 0.0090),
+        (0.0161, 0.0645),
+        (0.0144, 0.0682),
+        (0.0008, 0.0680),
     ]
     oil = create_lathe_object("GoldenRosemaryOilCore", oil_profile, segments=72, subsurf_levels=1)
     oil.data.materials.append(mat_oil)
     oil.parent = root
 
-    # 3. Internal glass dropper pipette tube (softly visible through frosted amber glass)
+    # 3. Subtle internal glass pipette silhouette (just like the faint inner tube in lashboss-hero-dark.jpg)
     pipette_profile = [
-        (0.0007, 0.0135),
-        (0.0014, 0.0155),
-        (0.0024, 0.0235),
-        (0.0026, 0.0840),
-        (0.0016, 0.0840),
-        (0.0016, 0.0240),
-        (0.0007, 0.0150),
+        (0.0008, 0.0140),
+        (0.0016, 0.0160),
+        (0.0028, 0.0245),
+        (0.0030, 0.0840),
+        (0.0018, 0.0840),
+        (0.0018, 0.0250),
+        (0.0008, 0.0155),
     ]
     pipette = create_lathe_object("InnerGlassPipette", pipette_profile, segments=40, subsurf_levels=1)
     pipette.data.materials.append(mat_pipette)
     pipette.parent = root
 
-    # 4. Crisp White Ceramic Silk-Screen Typography Decal (130 deg arc centered on -Y front!)
-    # Matches exact cylindrical unwarping bounds from lashboss-before.png (1:1 aspect ratio)
+    # 4. Crisp White Ceramic Silk-Screen Typography Decal (flush on r = 0.01972m, 126 deg arc)
     seg = 96
-    arc = math.radians(130.0)
-    r_decal = 0.01873
+    arc = math.radians(126.0)
+    r_decal = 0.01972
     z0, z1 = 0.0218, 0.0638
     dmesh = bpy.data.meshes.new("LashBossSilkScreenMesh")
     dverts = []
@@ -574,31 +649,33 @@ def build_lashboss_bottle(decal_path: Path, engine: str) -> bpy.types.Object:
     decal_obj.data.materials.append(mat_decal)
     decal_obj.parent = root
 
-    # 5. Signature Pastel Sage-Lime Smooth Cylindrical Collar (NO gold ring)
+    # 5. Crisp Flat-Topped Pastel Mint Cylindrical Collar (sharp authentic molded top & bottom rim)
     collar_profile = [
-        (0.0088, 0.0830),
-        (0.0103, 0.0832),
-        (0.0106, 0.0840),
-        (0.0106, 0.0972),
-        (0.0102, 0.0981),
-        (0.0092, 0.0984),
-        (0.0066, 0.0984),
+        (0.0094, 0.0832),
+        (0.0110, 0.0832),
+        (0.0113, 0.0836),
+        (0.0113, 0.0842),
+        (0.0113, 0.0978),
+        (0.0112, 0.0985),
+        (0.0108, 0.0989),
+        (0.0102, 0.0990),
+        (0.0068, 0.0990),
     ]
     collar = create_lathe_object("LashBossPastelCollar", collar_profile, segments=96, subsurf_levels=1)
     collar.data.materials.append(mat_collar)
     collar.parent = root
 
-    # 6. Matching Pastel Sage-Lime Soft-Touch Silicone Dropper Bulb
+    # 6. Matching Pastel Mint Soft-Touch Silicone Dropper Bulb (sleek tapered profile)
     bulb_profile = [
-        (0.0068, 0.0982),
-        (0.0070, 0.0992),  # Subtle authentic lower silicone flange
-        (0.0060, 0.1008),
-        (0.0057, 0.1035),
-        (0.0056, 0.1112),
-        (0.0051, 0.1145),
-        (0.0038, 0.1168),
-        (0.0018, 0.1179),
-        (0.0001, 0.1182),
+        (0.0070, 0.0989),
+        (0.0072, 0.0998),
+        (0.0062, 0.1012),
+        (0.0058, 0.1038),
+        (0.0056, 0.1116),
+        (0.0051, 0.1148),
+        (0.0038, 0.1170),
+        (0.0018, 0.1181),
+        (0.0001, 0.1184),
     ]
     bulb = create_lathe_object("LashBossSiliconeBulb", bulb_profile, segments=72, subsurf_levels=1)
     bulb.data.materials.append(mat_bulb)
@@ -607,15 +684,16 @@ def build_lashboss_bottle(decal_path: Path, engine: str) -> bpy.types.Object:
     return root
 
 
-def build_rosemary_sprig(
+def build_natural_rosemary_sprig(
     name: str,
     location: tuple[float, float, float],
     rotation_deg: tuple[float, float, float],
     length: float,
     needle_mat: bpy.types.Material,
     stem_mat: bpy.types.Material,
+    seed: int = 1,
 ) -> bpy.types.Object:
-    """Builds a botanical multi-whorl 3D fresh rosemary sprig."""
+    """Lush 360-degree botanical rosemary sprig with long organic curved needles (never comb-like)."""
     root = bpy.data.objects.new(name, None)
     root.location = location
     root.rotation_euler = Euler(tuple(math.radians(a) for a in rotation_deg), "XYZ")
@@ -623,18 +701,19 @@ def build_rosemary_sprig(
 
     stem_mesh = bpy.data.meshes.new(f"{name}_StemMesh")
     bm = bmesh.new()
-    segs = 10
+    segs = 8
     steps = 16
     rings = []
     for i in range(steps + 1):
         t = i / steps
         x = t * length
-        z = 0.0018 * math.sin(t * math.pi * 0.85)
-        r = 0.00125 * (1.0 - 0.55 * t)
+        y = 0.0035 * math.sin(t * math.pi * 1.1 + seed)
+        z = 0.0045 * (t ** 1.4)
+        r = 0.0011 * (1.0 - 0.55 * t)
         ring = []
         for s in range(segs):
             ang = (2.0 * math.pi * s) / segs
-            ring.append(bm.verts.new((x, r * math.cos(ang), z + r * math.sin(ang))))
+            ring.append(bm.verts.new((x, y + r * math.cos(ang), z + r * math.sin(ang))))
         rings.append(ring)
     for i in range(steps):
         for s in range(segs):
@@ -652,31 +731,39 @@ def build_rosemary_sprig(
 
     needles_mesh = bpy.data.meshes.new(f"{name}_NeedlesMesh")
     nbm = bmesh.new()
-    nodes_count = 16
+    nodes_count = 18
     for ni in range(nodes_count):
-        t = 0.06 + 0.90 * (ni / max(1, nodes_count - 1))
+        t = 0.08 + 0.90 * (ni / max(1, nodes_count - 1))
         base_x = t * length
-        base_z = 0.0018 * math.sin(t * math.pi * 0.85)
-        n_len = (0.0145 - 0.0055 * t) * (0.90 + 0.18 * ((ni * 7) % 3) / 2.0)
+        base_y = 0.0035 * math.sin(t * math.pi * 1.1 + seed)
+        base_z = 0.0045 * (t ** 1.4)
+        n_len = (0.021 - 0.008 * t) * (0.85 + 0.30 * (((ni + seed) * 7) % 5) / 4.0)
 
-        angles_deg = [-50.0, 50.0, -22.0 if ni % 2 == 0 else 22.0]
-        pitches = [0.24, 0.26, 0.58]
-        for yaw_d, pitch_z in zip(angles_deg, pitches):
-            yaw = math.radians(yaw_d + ((ni * 13) % 11) - 5.0)
-            dir_v = Vector((math.cos(yaw), math.sin(yaw), pitch_z)).normalized()
-            side_v = Vector((-dir_v.y, dir_v.x, 0.0)).normalized()
+        # Full 3D radiating whorls (4 needles per node rotating in 360 deg around the woody stem!)
+        for k_idx in range(4):
+            roll = math.radians(k_idx * 90.0 + ni * 37.0 + seed * 29.0)
+            spread = math.radians(42.0 + (((ni * 11 + k_idx * 17) % 19) - 9.0))
+            dir_v = Vector((
+                math.cos(spread),
+                math.sin(spread) * math.cos(roll),
+                math.sin(spread) * math.sin(roll) * 0.85 + 0.22,
+            )).normalized()
+            side_v = Vector((-dir_v.y, dir_v.x, 0.0))
+            if side_v.length < 1e-4:
+                side_v = Vector((0.0, 1.0, 0.0))
+            side_v.normalize()
             up_v = dir_v.cross(side_v).normalized()
 
             n_rings = []
             for k in range(5):
                 u = k / 4.0
                 p_center = (
-                    Vector((base_x, 0.0, base_z))
+                    Vector((base_x, base_y, base_z))
                     + dir_v * (u * n_len)
-                    + up_v * (0.0015 * math.sin(u * math.pi))
+                    + up_v * (0.0024 * math.sin(u * math.pi))
                 )
-                w = 0.00105 * math.sin(max(0.14, u) * math.pi * 0.88)
-                h = 0.00050 * math.sin(max(0.14, u) * math.pi * 0.88)
+                w = 0.00125 * math.sin(max(0.14, u) * math.pi * 0.88)
+                h = 0.00058 * math.sin(max(0.14, u) * math.pi * 0.88)
                 if k == 4:
                     n_rings.append([nbm.verts.new(p_center)])
                 else:
@@ -684,7 +771,7 @@ def build_rosemary_sprig(
                         nbm.verts.new(p_center + side_v * w),
                         nbm.verts.new(p_center + up_v * h),
                         nbm.verts.new(p_center - side_v * w),
-                        nbm.verts.new(p_center - up_v * h * 0.75),
+                        nbm.verts.new(p_center - up_v * h * 0.72),
                     ])
             for k in range(3):
                 for s in range(4):
@@ -707,87 +794,99 @@ def build_rosemary_sprig(
     return root
 
 
-def build_stage_rosemary_and_droplets(total_frames: int) -> None:
-    # 1. Wet dark obsidian/basalt studio stage
+def build_stage_rosemary_and_dust(total_frames: int) -> None:
+    # 1. Textured dark wet volcanic slate stage
     bpy.ops.mesh.primitive_plane_add(size=1.4, location=(0, 0, 0.0))
     floor = bpy.context.active_object
-    floor.name = "WetObsidianFloor"
-    floor.data.materials.append(make_wet_obsidian_stage_material())
+    floor.name = "WetCharcoalSlateFloor"
+    floor.data.materials.append(make_wet_slate_stage_material())
 
-    # 2. Deep dark espresso-botanical cyclorama backdrop
-    bpy.ops.mesh.primitive_plane_add(size=1.8, location=(0, 0.45, 0.35), rotation=(math.radians(90), 0, 0))
+    # 2. Warm dark charcoal textured studio backdrop (separates dark frosted glass cleanly)
+    bpy.ops.mesh.primitive_plane_add(size=1.8, location=(0, 0.34, 0.25), rotation=(math.radians(90), 0, 0))
     wall = bpy.context.active_object
-    wall.name = "StudioBackdrop"
-    wall_mat = bpy.data.materials.new("MatteEspressoBackdrop")
-    wall_mat.use_nodes = True
-    bsdf = wall_mat.node_tree.nodes.get("Principled BSDF")
-    set_bsdf(bsdf, "Base Color", (0.011, 0.009, 0.007, 1.0))
-    set_bsdf(bsdf, "Roughness", 0.92)
-    wall.data.materials.append(wall_mat)
+    wall.name = "WarmCharcoalBackdrop"
+    wall.data.materials.append(make_studio_backdrop_material())
 
-    # 3. Botanical 3D fresh rosemary sprigs radiating naturally from behind/around bottle base
+    # 3. Natural bushy 3D rosemary clusters tucked behind the lower left & right sides (matching lashboss-hero-dark.jpg!)
     mat_needle = make_rosemary_needle_material()
     mat_stem = make_rosemary_stem_material()
 
-    build_rosemary_sprig(
-        "RosemarySprig_FrontLeft",
-        location=(-0.014, -0.005, 0.0028),
-        rotation_deg=(-4.0, -5.0, 198.0),
-        length=0.068,
-        needle_mat=mat_needle,
-        stem_mat=mat_stem,
-    )
-    build_rosemary_sprig(
-        "RosemarySprig_BackRight",
-        location=(0.012, 0.022, 0.0032),
-        rotation_deg=(-4.0, -8.0, 26.0),
+    # Left botanical cluster fanning gracefully behind & outward left
+    build_natural_rosemary_sprig(
+        "Rosemary_LeftMain",
+        location=(-0.012, 0.022, 0.008),
+        rotation_deg=(6.0, -14.0, 172.0),
         length=0.072,
         needle_mat=mat_needle,
         stem_mat=mat_stem,
+        seed=1,
     )
-    build_rosemary_sprig(
-        "RosemarySprig_SideRight",
-        location=(0.016, 0.002, 0.0026),
-        rotation_deg=(4.0, -4.0, -16.0),
+    build_natural_rosemary_sprig(
+        "Rosemary_LeftUpper",
+        location=(-0.010, 0.028, 0.012),
+        rotation_deg=(12.0, -28.0, 154.0),
         length=0.056,
         needle_mat=mat_needle,
         stem_mat=mat_stem,
+        seed=2,
     )
 
-    # 4. Floating refractive golden rosemary oil droplets for real 85mm f/2.6 bokeh
-    mat_drop = make_rosemary_oil_material()
-    droplet_specs = [
-        # (x, y, z, radius, drift_z)
-        (-0.048, -0.022, 0.054, 0.0022, 0.007),
-        (0.050, -0.018, 0.084, 0.0020, -0.006),
-        (-0.036, 0.038, 0.098, 0.0029, 0.008),
-        (0.038, 0.044, 0.034, 0.0026, 0.005),
-        (-0.060, 0.012, 0.030, 0.0018, -0.005),
-        (0.056, -0.038, 0.064, 0.0016, 0.006),
-        (-0.024, -0.066, 0.092, 0.0019, -0.004),  # Foreground bokeh orb
-        (0.032, -0.068, 0.038, 0.0017, 0.005),    # Foreground bokeh orb
-        (-0.050, 0.070, 0.070, 0.0034, 0.006),    # Background bokeh orb
-        (0.054, 0.078, 0.106, 0.0029, -0.005),    # Background bokeh orb
+    # Right botanical cluster fanning behind & upward right
+    build_natural_rosemary_sprig(
+        "Rosemary_RightMain",
+        location=(0.012, 0.020, 0.008),
+        rotation_deg=(-6.0, -14.0, 10.0),
+        length=0.074,
+        needle_mat=mat_needle,
+        stem_mat=mat_stem,
+        seed=3,
+    )
+    build_natural_rosemary_sprig(
+        "Rosemary_RightUpper",
+        location=(0.010, 0.028, 0.014),
+        rotation_deg=(-10.0, -32.0, 26.0),
+        length=0.058,
+        needle_mat=mat_needle,
+        stem_mat=mat_stem,
+        seed=4,
+    )
+
+    # 4. Ultra-delicate golden botanical micro-sparkles STRICTLY in background/sides (never crossing bottle/cap!)
+    mat_dust = make_sparkle_dust_material()
+    dust_specs = [
+        # (x, y, z, radius, drift_z) — fine micro-specks strictly behind/beside bottle!
+        (-0.042, 0.055, 0.068, 0.00038, 0.006),
+        (-0.055, 0.072, 0.092, 0.00046, -0.005),
+        (-0.036, 0.064, 0.046, 0.00032, 0.005),
+        (-0.062, 0.085, 0.078, 0.00042, 0.007),
+        (-0.046, 0.095, 0.112, 0.00035, -0.004),
+        (0.040, 0.058, 0.074, 0.00040, 0.006),
+        (0.054, 0.070, 0.098, 0.00046, -0.005),
+        (0.038, 0.066, 0.050, 0.00032, 0.005),
+        (0.060, 0.088, 0.064, 0.00042, 0.006),
+        (0.048, 0.096, 0.116, 0.00035, -0.004),
+        (-0.034, 0.080, 0.104, 0.00030, 0.005),
+        (0.034, 0.082, 0.086, 0.00030, -0.005),
     ]
 
-    for idx, (x, y, z, rad, dz) in enumerate(droplet_specs):
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, radius=rad, location=(x, y, z))
-        drop = bpy.context.active_object
-        drop.name = f"OilDroplet_{idx:02d}"
-        for p in drop.data.polygons:
+    for idx, (x, y, z, rad, dz) in enumerate(dust_specs):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=rad, location=(x, y, z))
+        dot = bpy.context.active_object
+        dot.name = f"BotanicalDust_{idx:02d}"
+        for p in dot.data.polygons:
             p.use_smooth = True
-        drop.data.materials.append(mat_drop)
+        dot.data.materials.append(mat_dust)
 
-        drop.location = (x, y, z)
-        drop.keyframe_insert(data_path="location", frame=1)
-        drop.location = (x + 0.004 * math.sin(idx), y, z + dz)
-        drop.keyframe_insert(data_path="location", frame=max(2, total_frames // 2))
-        drop.location = (x, y, z + dz * 0.4)
-        drop.keyframe_insert(data_path="location", frame=total_frames)
+        dot.location = (x, y, z)
+        dot.keyframe_insert(data_path="location", frame=1)
+        dot.location = (x + 0.003 * math.sin(idx), y, z + dz)
+        dot.keyframe_insert(data_path="location", frame=max(2, total_frames // 2))
+        dot.location = (x, y, z + dz * 0.4)
+        dot.keyframe_insert(data_path="location", frame=total_frames)
 
 
 # ---------------------------------------------------------------------------
-# Pro 5-Light Botanical Luxury Studio Rig + Animated 85mm Cinema Camera
+# Pro Studio Lighting Matched to lashboss-hero-dark.jpg + 85mm Cinema Camera
 # ---------------------------------------------------------------------------
 
 def add_area_light(
@@ -821,77 +920,78 @@ def setup_studio_lighting(total_frames: int, engine: str = "cycles") -> None:
     bpy.context.scene.world = world
     world.use_nodes = True
     bg = world.node_tree.nodes.get("Background")
-    bg.inputs["Color"].default_value = (0.005, 0.004, 0.003, 1.0)
-    bg.inputs["Strength"].default_value = 0.05
+    bg.inputs["Color"].default_value = (0.014, 0.012, 0.010, 1.0)
+    bg.inputs["Strength"].default_value = 0.14
 
-    target = (0.0, 0.0, 0.055)
+    target = (0.0, 0.0, 0.056)
 
-    # 1. Left tall studio strip-box (soft frosted-glass satin vertical sheen)
+    # 1. Left soft editorial key softbox (silky matte shoulder sheen + crisp white print illumination)
     add_area_light(
-        "StripBox_Left",
-        location=(-0.24, -0.10, 0.115),
+        "KeySoftbox_Left",
+        location=(-0.22, -0.16, 0.13),
         target=target,
-        energy=1.05 if engine == "eevee" else 1.20,
-        color=(1.0, 0.95, 0.88),
-        size_x=0.055,
-        size_y=0.24,
-    )
-
-    # 2. Right animated warm-gold strip-box (glides gently during orbit!)
-    right_strip = add_area_light(
-        "StripBox_Right",
-        location=(0.24, -0.09, 0.105),
-        target=target,
-        energy=0.85 if engine == "eevee" else 0.95,
-        color=(1.0, 0.86, 0.60),
-        size_x=0.050,
+        energy=1.55 if engine == "eevee" else 1.85,
+        color=(1.0, 0.96, 0.91),
+        size_x=0.14,
         size_y=0.22,
     )
-    right_strip.keyframe_insert(data_path="location", frame=1)
-    right_strip.location = (0.27, -0.14, 0.125)
-    right_strip.keyframe_insert(data_path="location", frame=max(2, total_frames // 2))
-    right_strip.location = (0.22, -0.08, 0.105)
-    right_strip.keyframe_insert(data_path="location", frame=total_frames)
 
-    # 3. Hero Golden Backlight behind frosted amber glass (soft warm honey glow, never blows out floor!)
-    back = add_area_light(
-        "GoldenBacklight",
-        location=(0.0, 0.22, 0.095),
-        target=(0.0, 0.0, 0.056),
-        energy=1.35 if engine == "eevee" else 1.65,
-        color=(1.0, 0.80, 0.30),
-        size_x=0.12,
+    # 2. Right warm amber edge-rim softbox (glides gently during orbit — creates warm amber edge glow like hero-dark!)
+    right_rim = add_area_light(
+        "AmberRim_Right",
+        location=(0.16, 0.11, 0.075),
+        target=(0.0, 0.0, 0.048),
+        energy=1.65 if engine == "eevee" else 2.20,
+        color=(1.0, 0.66, 0.22),
+        size_x=0.075,
         size_y=0.15,
     )
-    back.visible_glossy = False
+    right_rim.visible_glossy = False
+    right_rim.keyframe_insert(data_path="location", frame=1)
+    right_rim.location = (0.19, 0.06, 0.092)
+    right_rim.keyframe_insert(data_path="location", frame=max(2, total_frames // 2))
+    right_rim.location = (0.16, 0.12, 0.075)
+    right_rim.keyframe_insert(data_path="location", frame=total_frames)
 
-    # 4. Soft Overhead Key (sculpts pastel sage-lime dropper bulb & bottle shoulder cleanly)
+    # 3. Soft Overhead Cap Key (cleanly sculpts pastel mint silicone dropper & bottle shoulder)
     add_area_light(
-        "OverheadSoftbox",
-        location=(0.02, -0.07, 0.34),
-        target=(0.0, 0.0, 0.085),
-        energy=0.88,
-        color=(1.0, 0.98, 0.93),
-        size_x=0.16,
-        size_y=0.12,
+        "OverheadCapKey",
+        location=(-0.03, -0.09, 0.30),
+        target=(0.0, 0.0, 0.095),
+        energy=1.05,
+        color=(1.0, 0.98, 0.95),
+        size_x=0.18,
+        size_y=0.14,
     )
 
-    # 5. Front-Left Silk-Screen Fill (keeps white LASH BOSS print & pastel sage cap crisp & vibrant)
+    # 4. Gentle Front Print & Rosemary Fill (keeps LASH BOSS text + green rosemary rich and clean)
     add_area_light(
-        "FrontPrintFill",
-        location=(-0.12, -0.34, 0.088),
-        target=(0.0, -0.015, 0.048),
-        energy=0.80,
-        color=(1.0, 0.97, 0.92),
-        size_x=0.18,
+        "FrontFill",
+        location=(-0.06, -0.34, 0.085),
+        target=(0.0, -0.015, 0.044),
+        energy=0.72,
+        color=(1.0, 0.97, 0.93),
+        size_x=0.22,
         size_y=0.18,
     )
 
+    # 5. Subtle Warm Backdrop Halo Light (illuminates textured dark charcoal wall behind bottle, zero direct glare)
+    bg_halo = add_area_light(
+        "BackdropHalo",
+        location=(0.0, 0.14, 0.11),
+        target=(0.0, 0.34, 0.09),
+        energy=0.85,
+        color=(1.0, 0.82, 0.56),
+        size_x=0.16,
+        size_y=0.16,
+    )
+    bg_halo.visible_glossy = False
+    bg_halo.visible_transmission = False
+
 
 def setup_cinema_camera(total_frames: int) -> bpy.types.Object:
-    # Focus target positioned so the 11.8cm bottle + rosemary base sits gracefully in 9:16 Reels safe zone
     focus_empty = bpy.data.objects.new("CameraFocusTarget", None)
-    focus_empty.location = (0.0, -0.012, 0.058)
+    focus_empty.location = (0.0, -0.014, 0.058)
     bpy.context.collection.objects.link(focus_empty)
 
     cam_data = bpy.data.cameras.new("CinemaCam85mm")
@@ -902,7 +1002,7 @@ def setup_cinema_camera(total_frames: int) -> bpy.types.Object:
 
     cam_data.dof.use_dof = True
     cam_data.dof.focus_object = focus_empty
-    cam_data.dof.aperture_fstop = 2.6
+    cam_data.dof.aperture_fstop = 2.8
     cam_data.dof.aperture_blades = 7
 
     cam_obj = bpy.data.objects.new("CinemaCam85mm", cam_data)
@@ -914,13 +1014,12 @@ def setup_cinema_camera(total_frames: int) -> bpy.types.Object:
     track.track_axis = "TRACK_NEGATIVE_Z"
     track.up_axis = "UP_Y"
 
-    # Cinematic 6-second orbit choreography (smooth, readable silk-screen print + luxury sweep)
-    # Keyframe format: (frame_ratio, azimuth_deg, radius_m, height_m)
+    # Cinematic 6-second orbit choreography (front-focused hero sweep so typography stays crisp & readable)
     waypoints = [
-        (0.00, 32.0, 0.49, 0.048),   # Dramatic low-angle right rim-lit profile
-        (0.32, 10.0, 0.42, 0.068),   # Push-in hero three-quarter angle
-        (0.68, -22.0, 0.44, 0.078),  # Sweeping left orbit catching frosted glass sheen & rosemary
-        (1.00, 2.0, 0.47, 0.062),    # Centered front hero settle (ready for Remotion end-card!)
+        (0.00, 26.0, 0.49, 0.052),   # Right three-quarter dramatic reveal
+        (0.34, 8.0, 0.43, 0.064),    # Smooth push-in hero angle
+        (0.68, -20.0, 0.45, 0.072),  # Luxury sweep to left side catching frosted amber & rosemary
+        (1.00, 1.5, 0.47, 0.060),    # Centered hero settle (ready for Remotion end-card!)
     ]
 
     for ratio, az_deg, rad, h in waypoints:
@@ -963,7 +1062,7 @@ def configure_renderer(args: argparse.Namespace) -> str:
         scene.view_settings.look = "AgX - Punchy"
     except Exception:
         scene.view_settings.view_transform = "Filmic"
-    scene.view_settings.exposure = -0.18
+    scene.view_settings.exposure = -0.10
 
     if args.engine == "eevee":
         scene.render.engine = "BLENDER_EEVEE_NEXT"
@@ -978,7 +1077,7 @@ def configure_renderer(args: argparse.Namespace) -> str:
     scene.render.engine = "CYCLES"
     scene.cycles.samples = args.samples
     scene.cycles.use_adaptive_sampling = True
-    scene.cycles.adaptive_threshold = 0.02
+    scene.cycles.adaptive_threshold = 0.018
     scene.cycles.use_denoising = True
     scene.cycles.denoiser = "OPENIMAGEDENOISE"
     scene.cycles.max_bounces = 12
@@ -1045,12 +1144,12 @@ def main() -> None:
     decal_path = resolve_decal_path(args, out_dir)
     print(f"      Using decal: {decal_path}")
 
-    print("[2/5] Building authentic 50ml LashBoss frosted amber bottle, rosemary sprigs & wet basalt stage...")
+    print("[2/5] Building authentic 50ml LashBoss matte-frosted bottle, bushy rosemary & wet slate stage...")
     clear_scene()
     build_lashboss_bottle(decal_path, engine=args.engine)
-    build_stage_rosemary_and_droplets(args.frames)
+    build_stage_rosemary_and_dust(args.frames)
 
-    print("[3/5] Configuring 5-light botanical luxury studio & 85mm f/2.6 cinema camera...")
+    print("[3/5] Configuring editorial studio lighting & 85mm f/2.8 cinema camera...")
     setup_studio_lighting(args.frames, engine=args.engine)
     setup_cinema_camera(args.frames)
 
