@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/lashboss/",
+      "permanent": false
+    }
+  ]
+}
