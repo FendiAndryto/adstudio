@@ -209,7 +209,11 @@ export const ProductCommercial3D: React.FC<ProductCommercial3DProps> = ({ config
   const { fps, width, height, durationInFrames } = useVideoConfig()
 
   const isCyclesMode = config.finaleMode === 'cycles-3d' && Boolean(config.shots.cyclesVideo3D)
+  const hasShot1Video = Boolean(config.shots.heroSunlitVideo)
   const hasMacroVideo = Boolean(config.shots.macroVideo)
+  const hasShot3Video = Boolean(config.shots.lifestyleVideo)
+  const hasShot4Video = !isCyclesMode && Boolean(config.shots.heroDarkVideo)
+  const isAllLiveVideo = hasShot1Video && hasMacroVideo && hasShot3Video && (hasShot4Video || isCyclesMode)
   const isReelsSafe = config.layoutMode === 'reels-safe'
   const cuts = resolveTimeline(config.pacing, isCyclesMode)
   const { cut2, cut3, act4Start, dissolveFrames, cyclesDuration } = cuts
@@ -302,7 +306,17 @@ export const ProductCommercial3D: React.FC<ProductCommercial3DProps> = ({ config
     extrapolateRight: 'clamp',
   })
 
-  // Silky cross-dissolve opacity for optional live Shot 2 Macro Oil Video
+  // Silky cross-dissolve windows for live video shots (Shot 1, Shot 2 Macro, Shot 3 Lifestyle, Shot 4 Finale)
+  const shot1VideoEnd = cut2 + halfDissolve
+  const shot1VideoOpacity = hasShot1Video
+    ? masterFade *
+      interpolate(frame, [cut2 - halfDissolve, shot1VideoEnd], [1, 0], {
+        easing: Easing.inOut(Easing.cubic),
+        extrapolateLeft: 'clamp',
+        extrapolateRight: 'clamp',
+      })
+    : 0
+
   const macroVideoStart = Math.max(0, cut2 - halfDissolve)
   const macroVideoEnd = cut3 + halfDissolve
   const macroVideoOpacity = hasMacroVideo
@@ -320,7 +334,33 @@ export const ProductCommercial3D: React.FC<ProductCommercial3DProps> = ({ config
       )
     : 0
 
-  const showStillStage = !isCyclesMode || frame < act4Start + dissolveFrames + 2
+  const shot3VideoStart = Math.max(0, cut3 - halfDissolve)
+  const shot3VideoEnd = act4Start + halfDissolve
+  const shot3VideoOpacity = hasShot3Video
+    ? Math.min(
+        interpolate(frame, [shot3VideoStart, cut3 + halfDissolve], [0, 1], {
+          easing: Easing.inOut(Easing.cubic),
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        }),
+        interpolate(frame, [act4Start - halfDissolve, shot3VideoEnd], [1, 0], {
+          easing: Easing.inOut(Easing.cubic),
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        }),
+      )
+    : 0
+
+  const shot4VideoStart = Math.max(0, act4Start - halfDissolve)
+  const shot4VideoOpacity = hasShot4Video
+    ? interpolate(frame, [shot4VideoStart, act4Start + halfDissolve], [0, 1], {
+        easing: Easing.inOut(Easing.cubic),
+        extrapolateLeft: 'clamp',
+        extrapolateRight: 'clamp',
+      })
+    : 0
+
+  const showStillStage = !isAllLiveVideo && (!isCyclesMode || frame < act4Start + dissolveFrames + 2)
 
   // Typography windows synced to dynamic cuts
   const s1Opacity = overlayWindowOpacity(frame, 0, cut2 - 2)
@@ -407,6 +447,23 @@ export const ProductCommercial3D: React.FC<ProductCommercial3DProps> = ({ config
         </AbsoluteFill>
       ) : null}
 
+      {/* SHOT 1: Optional Live Video Layer (Sunlit Hero I2V) */}
+      {hasShot1Video && config.shots.heroSunlitVideo && frame <= shot1VideoEnd ? (
+        <AbsoluteFill style={{ opacity: shot1VideoOpacity }}>
+          <Sequence from={0} durationInFrames={shot1VideoEnd + 4}>
+            <OffthreadVideo
+              src={staticFile(config.shots.heroSunlitVideo)}
+              muted
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+              }}
+            />
+          </Sequence>
+        </AbsoluteFill>
+      ) : null}
+
       {/* SHOT 2: Optional Live Macro Oil Drop Video Layer (with silky cross-dissolve) */}
       {hasMacroVideo &&
       config.shots.macroVideo &&
@@ -421,6 +478,50 @@ export const ProductCommercial3D: React.FC<ProductCommercial3DProps> = ({ config
               src={staticFile(config.shots.macroVideo)}
               muted={config.shots.macroVideoMuted ?? true}
               volume={config.shots.macroVideoMuted === false ? 0.55 : 0}
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+              }}
+            />
+          </Sequence>
+        </AbsoluteFill>
+      ) : null}
+
+      {/* SHOT 3: Optional Live Lifestyle Video Layer (Human Scale I2V) */}
+      {hasShot3Video &&
+      config.shots.lifestyleVideo &&
+      frame >= shot3VideoStart &&
+      frame <= shot3VideoEnd ? (
+        <AbsoluteFill style={{ opacity: shot3VideoOpacity }}>
+          <Sequence
+            from={shot3VideoStart}
+            durationInFrames={shot3VideoEnd - shot3VideoStart + 4}
+          >
+            <OffthreadVideo
+              src={staticFile(config.shots.lifestyleVideo)}
+              muted
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+              }}
+            />
+          </Sequence>
+        </AbsoluteFill>
+      ) : null}
+
+      {/* SHOT 4: Optional Live Dark Luxury Finale Video Layer (I2V) */}
+      {hasShot4Video && config.shots.heroDarkVideo && frame >= shot4VideoStart ? (
+        <AbsoluteFill style={{ opacity: shot4VideoOpacity * outFade }}>
+          <Sequence
+            from={shot4VideoStart}
+            durationInFrames={durationInFrames - shot4VideoStart + 4}
+          >
+            <OffthreadVideo
+              src={staticFile(config.shots.heroDarkVideo)}
+              startFrom={config.shots.heroDarkStartFrom ?? 0}
+              muted
               style={{
                 width: '100%',
                 height: '100%',

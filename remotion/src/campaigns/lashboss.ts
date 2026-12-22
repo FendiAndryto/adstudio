@@ -117,6 +117,30 @@ export const LASHBOSS_VARIANTS: readonly AdVariantSpec[] = [
   },
 ]
 
+export const LASHBOSS_FLAGSHIP_CINEMA: CommercialConfig = {
+  ...LASHBOSS_BASE,
+  finaleMode: 'photo-4shot',
+  layoutMode: 'reels-safe',
+  pacing: 'ad-14s',
+  shots: {
+    ...LASHBOSS_SHOTS,
+    heroSunlitVideo: 'lashboss-veo-sunlit.mp4',
+    lifestyleVideo: 'lashboss-veo-lifestyle.mp4',
+    heroDarkVideo: 'lashboss-veo-dark.mp4',
+    heroDarkStartFrom: 24,
+  },
+  shot1Eyebrow: 'FLAGSHIP CINEMA • FULL MOTION',
+  shot1Headline: ['ROSEMARY', 'RITUAL.'],
+  shot2Stat: '3%',
+  shot2Label: 'ENCAPSULATED BIOTIN',
+  shot2Sub: 'ROSEMARY OIL  •  ARGAN  •  JOJOBA',
+  shot3Tag: 'PRE-SHAMPOO HAIR OIL  •  50ML',
+  shot3Headline: ['AKAR KUAT,', 'LEBIH LEBAT.'],
+  endQuote: 'Botanical Luxury, In Motion.',
+  endTagline: 'ROSEMARY HAIR GROWTH OIL  •  50ML  •  BPOM & HALAL',
+  endChannels: 'SHOPEE OFFICIAL   |   TIKTOK SHOP   |   SOCIOLLA',
+}
+
 export const LASHBOSS_FLAGSHIP_3D: CommercialConfig = {
   ...LASHBOSS_BASE,
   finaleMode: 'cycles-3d',

@@ -625,6 +625,126 @@
         color: var(--sage-bright);
       }
 
+      /* Flagship Full-Motion Spotlight Band */
+      section.band-dark {
+        background: radial-gradient(circle at 18% 20%, rgba(217, 167, 94, 0.12), transparent 46%),
+          radial-gradient(circle at 86% 80%, rgba(198, 224, 156, 0.10), transparent 44%),
+          var(--bg-dark);
+        color: var(--ink-light);
+        border-top: 1px solid var(--border-dark);
+        border-bottom: 1px solid var(--border-dark);
+      }
+
+      .flagship-grid {
+        display: grid;
+        grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+        gap: 48px;
+        align-items: center;
+      }
+
+      .flagship-phone {
+        background: #0b0907;
+        border: 1px solid rgba(198, 224, 156, 0.28);
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: var(--shadow-dark);
+      }
+
+      .flagship-eyebrow {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--sage-bright);
+      }
+
+      .flagship-content h2 {
+        margin-top: 12px;
+        font-size: clamp(34px, 4vw, 50px);
+        line-height: 1.04;
+        font-weight: 700;
+        color: var(--ink-light);
+      }
+
+      .flagship-content h2 em {
+        color: var(--amber);
+        font-style: italic;
+        font-weight: 600;
+      }
+
+      .flagship-lead {
+        margin-top: 16px;
+        font-size: 15px;
+        color: var(--ink-light-muted);
+        max-width: 600px;
+      }
+
+      .shot-timeline {
+        margin-top: 24px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .shot-step {
+        background: rgba(250, 246, 238, 0.04);
+        border: 1px solid var(--border-dark);
+        border-radius: var(--radius-md);
+        padding: 16px;
+      }
+
+      .shot-step-time {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--amber);
+      }
+
+      .shot-step strong {
+        display: block;
+        margin-top: 4px;
+        font-size: 15px;
+        color: var(--ink-light);
+      }
+
+      .shot-step p {
+        margin-top: 4px;
+        font-size: 13px;
+        color: var(--ink-light-muted);
+        line-height: 1.5;
+      }
+
+      .flagship-meta {
+        margin-top: 22px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .flagship-pill {
+        padding: 6px 13px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        background: rgba(198, 224, 156, 0.11);
+        color: var(--sage-bright);
+        border: 1px solid rgba(198, 224, 156, 0.25);
+      }
+
+      .safezone-btn-dark {
+        background: rgba(250, 246, 238, 0.06);
+        border-color: rgba(250, 246, 238, 0.24);
+        color: var(--ink-light);
+      }
+
+      .safezone-btn-dark[aria-pressed='true'] {
+        background: var(--sage-bright);
+        color: #14190d;
+        border-color: var(--sage-bright);
+      }
+
       /* Photo Gallery */
       .gallery-grid {
         display: grid;
@@ -935,9 +1055,17 @@
       @media (max-width: 960px) {
         .hero-grid,
         .video-grid,
+        .flagship-grid,
+        .shot-timeline,
         .copy-compare,
         .spec-grid {
           grid-template-columns: 1fr;
+        }
+
+        .flagship-phone {
+          max-width: 340px;
+          width: 100%;
+          margin-inline: auto;
         }
 
         .col-4,
@@ -1099,7 +1227,8 @@
         </a>
         <nav class="nav-links" aria-label="Navigasi showcase">
           <a href="#video-batch">3 Variasi Video Ads</a>
-          <a href="#foto-studio">5 Foto Studio &amp; Katalog</a>
+          <a href="#flagship-cinema">Flagship Cinema</a>
+          <a href="#foto-studio">5 Foto Studio</a>
           <a href="#copy-katalog">Optimasi Shopee</a>
           <a href="#paket">Paket Layanan</a>
         </nav>
@@ -1340,12 +1469,88 @@
         </div>
       </section>
 
-      <!-- SECTION 2: 5 FOTO STUDIO & KATALOG -->
+      <!-- SECTION 2: FLAGSHIP FULL-MOTION CINEMA COMMERCIAL -->
+      <section class="band band-dark" id="flagship-cinema">
+        <div class="container">
+          <div class="flagship-grid" id="flagshipStage">
+            <div class="flagship-phone">
+              <div class="phone-frame">
+                <video
+                  controls
+                  playsinline
+                  preload="metadata"
+                  poster="./assets/stills/lashboss-flagship-cinema_f388.png"
+                >
+                  <source src="./assets/lashboss-flagship-cinema.mp4" type="video/mp4" />
+                </video>
+                <div class="safezone-overlay" aria-hidden="true">
+                  <div class="sz-top">TOP BAR UI</div>
+                  <div class="sz-right"></div>
+                  <div class="sz-bottom">CAPTION &amp; SHOP NOW CTA ZONE</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flagship-content">
+              <div class="flagship-eyebrow">02 • Flagship Full-Motion Cinema Commercial</div>
+              <h2 class="serif">
+                100% Live Motion — <em>Produk Asli</em> + Fisika 3D Makro
+              </h2>
+              <p class="flagship-lead">
+                Contoh output paket <strong>Flagship Cinema &amp; 3D</strong>: menggabungkan
+                <strong>3 shot video sinematik full-motion</strong> langsung dari visual studio
+                resmi LashBoss (menjaga 100% keaslian botol amber frosted, tutup pastel, &amp;
+                tipografi cetak) dengan <strong>1 shot 3D Macro Physics</strong> tetesan minyak
+                rosemary, stereo audio, dan tipografi editorial <em>safe-zone</em>.
+              </p>
+
+              <div class="shot-timeline">
+                <div class="shot-step">
+                  <div class="shot-step-time">Shot 01 • 0,0s – 2,8s</div>
+                  <strong>Sunlit Botanical Push-In</strong>
+                  <p>Bayangan daun pagi bergerak lembut di dinding travertine dengan push-in sinematik.</p>
+                </div>
+                <div class="shot-step">
+                  <div class="shot-step-time">Shot 02 • 2,8s – 7,6s</div>
+                  <strong>3D Macro Botanical Oil Drop</strong>
+                  <p>Simulasi 3D pipet kaca, tetesan minyak emas, dan riak cairan fisika murni.</p>
+                </div>
+                <div class="shot-step">
+                  <div class="shot-step-time">Shot 03 • 7,6s – 10,6s</div>
+                  <strong>Lifestyle Spa Human Scale</strong>
+                  <p>Gerak tangan &amp; cahaya jendela alami tanpa distorsi pada label kemasan.</p>
+                </div>
+                <div class="shot-step">
+                  <div class="shot-step-time">Shot 04 • 10,6s – 14,4s</div>
+                  <strong>Dark Luxury Golden Sweep</strong>
+                  <p>Kilau cahaya emas menyapu botol kaca frosted &amp; refleksi air batu basalt.</p>
+                </div>
+              </div>
+
+              <div class="flagship-meta">
+                <span class="flagship-pill">1080×1920 • 30fps</span>
+                <span class="flagship-pill">4 Shot Full-Motion</span>
+                <span class="flagship-pill">100% Keaslian Kemasan</span>
+                <button
+                  type="button"
+                  class="safezone-btn safezone-btn-dark"
+                  id="flagshipSafeZoneToggle"
+                  aria-pressed="false"
+                >
+                  <span>Simulasi Zona UI TikTok / Reels</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: 5 FOTO STUDIO & KATALOG -->
       <section class="band band-alt" id="foto-studio">
         <div class="container">
           <div class="section-head">
             <div>
-              <div class="section-eyebrow">02 • Studio Photography &amp; Marketplace Assets</div>
+              <div class="section-eyebrow">03 • Studio Photography &amp; Marketplace Assets</div>
               <h2 class="serif">Set 5 Visual Siap Upload Shopee, IG &amp; Ads</h2>
               <p>
                 Klik gambar mana saja untuk melihat resolusi penuh. Seluruh botol menggunakan bentuk,
@@ -1436,12 +1641,12 @@
         </div>
       </section>
 
-      <!-- SECTION 3: OPTIMASI KATALOG MARKETPLACE -->
+      <!-- SECTION 4: OPTIMASI KATALOG MARKETPLACE -->
       <section class="band" id="copy-katalog">
         <div class="container">
           <div class="section-head">
             <div>
-              <div class="section-eyebrow">03 • Marketplace Conversion Copy</div>
+              <div class="section-eyebrow">04 • Marketplace Conversion Copy</div>
               <h2 class="serif">Optimasi Judul &amp; Deskripsi Shopee / TikTok Shop</h2>
               <p>
                 Visual premium mendorong klik (CTR), sedangkan struktur judul SEO dan deskripsi
@@ -1494,12 +1699,12 @@
         </div>
       </section>
 
-      <!-- SECTION 4: SPESIFIKASI PAKET LAYANAN -->
+      <!-- SECTION 5: SPESIFIKASI PAKET LAYANAN -->
       <section class="band band-alt" id="paket">
         <div class="container">
           <div class="section-head">
             <div>
-              <div class="section-eyebrow">04 • Spesifikasi Paket Layanan</div>
+              <div class="section-eyebrow">05 • Spesifikasi Paket Layanan</div>
               <h2 class="serif">Pilihan Paket Produksi untuk Brand</h2>
               <p>
                 Seluruh aset di halaman ini adalah contoh nyata output
@@ -1537,24 +1742,25 @@
 
             <div class="spec-card">
               <div class="spec-tier">Campaign &amp; Hero SKU</div>
-              <h3 class="serif" style="font-size: 30px">Flagship 3D Cycles</h3>
+              <h3 class="serif" style="font-size: 30px">Flagship Cinema &amp; 3D</h3>
               <p class="spec-fit">
-                Cocok untuk produk unggulan dan campaign peluncuran yang membutuhkan visual 3D
-                ray-tracing kelas TVC.
+                Cocok untuk produk unggulan dan campaign peluncuran yang membutuhkan video
+                full-motion kualitas TVC dengan keaslian kemasan 100%.
               </p>
               <div class="spec-meta">
-                <span class="spec-chip">Ray-Tracing 3D</span>
+                <span class="spec-chip">Full-Motion Cinema + 3D</span>
                 <span class="spec-chip">Per 1 Hero SKU</span>
               </div>
               <ul class="spec-list">
                 <li>6 Foto Studio &amp; Katalog E-Commerce (HD)</li>
-                <li>3D Product Orbit Ray-Traced (Blender Cycles)</li>
+                <li>Multi-Shot Full-Motion Video (I2V Cinema + 3D Macro Physics)</li>
                 <li>1 Hybrid Commercial Master + 3 Variasi Hook</li>
                 <li>Format 9:16 (Reels/TikTok) &amp; 4:5 (Feed)</li>
                 <li>2x Revisi Arah Kreatif &amp; Copy</li>
               </ul>
               <div class="spec-footnote">
-                Ruang lingkup produksi dan jumlah shot dapat disesuaikan dengan kebutuhan campaign.
+                Ruang lingkup produksi, jumlah shot, dan opsi 3D orbit dapat disesuaikan kebutuhan
+                campaign.
               </div>
             </div>
 
@@ -1637,7 +1843,7 @@
         })
       })
 
-      // 3. Safe-Zone Simulator Toggle
+      // 3. Safe-Zone Simulator Toggles
       const szBtn = document.getElementById('safeZoneToggle')
       const videoGrid = document.getElementById('videoGrid')
       szBtn.addEventListener('click', () => {
@@ -1645,6 +1851,16 @@
         szBtn.setAttribute('aria-pressed', String(!active))
         videoGrid.classList.toggle('show-safezone', !active)
       })
+
+      const flagshipSzBtn = document.getElementById('flagshipSafeZoneToggle')
+      const flagshipStage = document.getElementById('flagshipStage')
+      if (flagshipSzBtn && flagshipStage) {
+        flagshipSzBtn.addEventListener('click', () => {
+          const active = flagshipSzBtn.getAttribute('aria-pressed') === 'true'
+          flagshipSzBtn.setAttribute('aria-pressed', String(!active))
+          flagshipStage.classList.toggle('show-safezone', !active)
+        })
+      }
 
       // 4. Copy Ad Primary Text buttons
       document.querySelectorAll('.copy-btn').forEach((btn) => {

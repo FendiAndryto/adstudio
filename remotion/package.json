@@ -10,6 +10,7 @@
     "render:stills": "node render.mjs --stills-only",
     "render:lashboss": "node render.mjs --campaign lashboss",
     "render:lashboss:stills": "node render.mjs --campaign lashboss --stills-only",
+    "render:lashboss:cinema": "node render.mjs --campaign lashboss-cinema",
     "render:lashboss:3d": "node render.mjs --campaign lashboss-3d"
   },
   "dependencies": {

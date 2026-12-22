@@ -211,6 +211,106 @@ async function renderLashbossCampaign({ serveUrl, browserExecutable, glMode, sti
   }
 }
 
+async function renderLashbossFlagshipCinema({ serveUrl, browserExecutable, glMode, stillsOnly }) {
+  const required = ['lashboss-veo-sunlit.mp4', 'lashboss-macro-oil.mp4', 'lashboss-veo-lifestyle.mp4', 'lashboss-veo-dark.mp4']
+  for (const fname of required) {
+    const full = path.join(__dirname, 'public', fname)
+    if (!fs.existsSync(full)) {
+      throw new Error(`Missing required live video clip: ${full}`)
+    }
+  }
+
+  const outDir = path.join(__dirname, 'out', 'lashboss')
+  const stillsDir = path.join(outDir, 'stills')
+  fs.mkdirSync(stillsDir, { recursive: true })
+
+  const browserOpts = {
+    ...(browserExecutable ? { browserExecutable } : {}),
+    chromiumOptions: {
+      headless: true,
+      gl: glMode,
+    },
+  }
+
+  const inputProps = {
+    config: {
+      ...LASHBOSS_BASE,
+      finaleMode: 'photo-4shot',
+      layoutMode: 'reels-safe',
+      pacing: 'ad-14s',
+      shots: {
+        ...LASHBOSS_SHOTS,
+        heroSunlitVideo: 'lashboss-veo-sunlit.mp4',
+        lifestyleVideo: 'lashboss-veo-lifestyle.mp4',
+        heroDarkVideo: 'lashboss-veo-dark.mp4',
+        heroDarkStartFrom: 24,
+      },
+      shot1Eyebrow: 'FLAGSHIP CINEMA • FULL MOTION',
+      shot1Headline: ['ROSEMARY', 'RITUAL.'],
+      shot2Stat: '3%',
+      shot2Label: 'ENCAPSULATED BIOTIN',
+      shot2Sub: 'ROSEMARY OIL  •  ARGAN  •  JOJOBA',
+      shot3Tag: 'PRE-SHAMPOO HAIR OIL  •  50ML',
+      shot3Headline: ['AKAR KUAT,', 'LEBIH LEBAT.'],
+      endQuote: 'Botanical Luxury, In Motion.',
+      endTagline: 'ROSEMARY HAIR GROWTH OIL  •  50ML  •  BPOM & HALAL',
+      endChannels: 'SHOPEE OFFICIAL   |   TIKTOK SHOP   |   SOCIOLLA',
+    },
+  }
+
+  const comp = await selectComposition({
+    serveUrl,
+    id: 'PerformanceAd9x16',
+    inputProps,
+    ...browserOpts,
+  })
+
+  for (const frame of [40, 152, 270, 388]) {
+    const stillPath = path.join(stillsDir, `lashboss-flagship-cinema_f${String(frame).padStart(3, '0')}.png`)
+    await renderStill({
+      composition: comp,
+      serveUrl,
+      frame,
+      inputProps,
+      output: stillPath,
+      imageFormat: 'png',
+      ...browserOpts,
+    })
+    console.log(`Saved Flagship Cinema still: ${stillPath}`)
+  }
+
+  if (stillsOnly) return
+
+  const outputVideo = path.join(outDir, 'lashboss-flagship-cinema.mp4')
+  console.log(`Rendering lashboss-flagship-cinema.mp4 (${comp.durationInFrames} frames @ ${comp.fps}fps)...`)
+  let lastPct = -1
+  await renderMedia({
+    composition: comp,
+    serveUrl,
+    inputProps,
+    codec: 'h264',
+    x264Preset: 'veryfast',
+    crf: 18,
+    pixelFormat: 'yuv420p',
+    colorSpace: 'bt709',
+    imageFormat: 'jpeg',
+    jpegQuality: 92,
+    muted: false,
+    overwrite: true,
+    concurrency: 2,
+    outputLocation: outputVideo,
+    ...browserOpts,
+    onProgress: ({ progress, renderedFrames }) => {
+      const pct = Math.round(progress * 100)
+      if (pct === 100 || pct >= lastPct + 20) {
+        lastPct = pct
+        console.log(`  [lashboss-flagship-cinema] ${pct}% (${renderedFrames}/${comp.durationInFrames})`)
+      }
+    },
+  })
+  console.log(`DONE: ${outputVideo}`)
+}
+
 async function renderLashbossFlagship3D({ serveUrl, browserExecutable, glMode, stillsOnly }) {
   const cyclesFile = path.join(__dirname, 'public', 'lashboss-cycles-3d.mp4')
   if (!fs.existsSync(cyclesFile)) {
@@ -395,6 +495,8 @@ async function main() {
 
   if (campaign === 'lashboss') {
     await renderLashbossCampaign({ serveUrl, browserExecutable, glMode, stillsOnly })
+  } else if (campaign === 'lashboss-cinema') {
+    await renderLashbossFlagshipCinema({ serveUrl, browserExecutable, glMode, stillsOnly })
   } else if (campaign === 'lashboss-3d') {
     await renderLashbossFlagship3D({ serveUrl, browserExecutable, glMode, stillsOnly })
   } else {

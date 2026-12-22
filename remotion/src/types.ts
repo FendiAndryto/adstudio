@@ -6,11 +6,15 @@ export type AdPacingMode = 'snappy-10s' | 'ad-14s' | 'ad-18s'
 
 export interface CommercialShotConfig {
   readonly heroSunlit: string
+  readonly heroSunlitVideo?: string
   readonly macroDrop: string
   readonly macroVideo?: string
   readonly macroVideoMuted?: boolean
   readonly lifestyleHand: string
+  readonly lifestyleVideo?: string
   readonly heroDark?: string
+  readonly heroDarkVideo?: string
+  readonly heroDarkStartFrom?: number
   readonly cyclesVideo3D?: string
   readonly ambientAudio: string
   readonly voiceoverClips?: readonly [string, string, string, string]
